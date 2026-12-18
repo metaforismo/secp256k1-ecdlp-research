@@ -160,6 +160,36 @@ bits/dim) \emph{only if} the jet is evaluated in a small-height theta/Tate
 model, not over raw $\Fp$ coordinates.
 \footnote{Research log, p.\ 20--23 and p.\ 31.}
 
+\subsection{Kiltz's two mechanisms and the $A_2^4 \subset E_8$ packing}
+
+The Kiltz preprint (\texttt{arXiv:2612.03048v1}) is reported to cut Zhang's
+$\sqrt{12}$ down to $2$ by two mechanisms, both of which the log maps onto its
+own objects:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Place-value absorption.} Instead of letting multipliers $v_j$
+        up to $Y$ enter the interpolation degree quadratically, place values are
+        absorbed into precomputed points $[v_j Y^j]P = [v_j]([Y^j]P)$, with a
+        projection and trace keeping the number of interpolation variables fixed.
+        The log notes that Theorem~F already absorbs place values into
+        $Z_j(v_j) = R_j + [v_j]([Y^j]P)$ --- which is what removes the quadratic
+        dependence and cuts the algebraic degree from $O(d^2)$ to $d-1$.
+  \item \textbf{Radial norm compression.} Weights that depend only on the
+        squared radial norm $\sum_{j=1}^{d}\big(v_j^2 + w_j^2\big)$ over the $d$
+        rows let a single table of $O(dY^2)$ entries handle an entire column.
+\end{itemize}
+
+\noindent
+On secp256k1 ($j = 0$, $\Z[\zeta_3]$) the log proposes replacing the square
+norm $v_j^2 + w_j^2$ by the Eisenstein hexagonal norm
+$v_j^2 - v_j w_j + w_j^2$ (the $A_2$ lattice) and packing $4$ Eisenstein digits
+into $E_8$ (Theorem~J), attacking both the constant $c$ and the
+$25.97$ bits/dim tax. In the memory ledger this gives $d_E = 4$ Eisenstein
+digits spanning $D = 8$ real dimensions as $8$ real digit tables of size
+$Y_R = 2^{32}$ --- far below Sanso's $2^{53}$ --- with each 2D hexagonal shell
+collapsing $6\times$ under the $\mu_6$ symmetry.
+\footnote{Research log, p.\ 23--24 and p.\ 31.}
+
 \subsection{Thresholds}
 
 The thresholds that recur across the analysis are summarised here:

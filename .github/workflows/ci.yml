@@ -14,7 +14,7 @@ jobs:
     name: Python verification suite
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up uv
         uses: astral-sh/setup-uv@v5
@@ -34,7 +34,7 @@ jobs:
     name: Build paper (tectonic)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install tectonic
         run: |
@@ -57,7 +57,7 @@ jobs:
     name: Lean formalization
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install elan
         run: |
