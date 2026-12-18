@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+
+# LaTeX / tectonic
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+paper/*.bbl
+paper/*.blg
+
+# Lean
+.lake/
+formal/.lake/
+lake-packages/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

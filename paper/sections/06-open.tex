@@ -1,0 +1,207 @@
+%==================================================================
+\section{Open directions (untested)}
+\label{sec:open}
+%==================================================================
+
+\noindent
+Everything in this section is \textbf{untested}. It records the two
+non-standard directions the log left open together with its own honest catches,
+and collects the closure notes that did not fit the ledger of
+Section~\ref{sec:ledger}. No claim here is verified by this repository; where a
+number is quoted it is taken from the log (class (b)) or is a third-party figure
+(class (c)). The section closes with the log's first-principles diagnosis of
+\emph{why} the static-curve avenues fail, which frames both directions.
+
+\subsection{Direction A: high-rank reverse-Xedni on the moduli line}
+
+The log's cleanest untested idea is a \emph{targeted}, two-point reversal of
+Silverman's Xedni calculus~\cite{SilvermanSuzuki2000,Silverman2000}. Consider the moduli line
+\begin{equation}
+  E_k:\; y^2 = x^3 + (7 + kp), \qquad k \in \Z .
+  \label{eq:moduliline}
+\end{equation}
+For every $k$ the reduction $E_k \bmod p$ is exactly secp256k1, since
+$x^3 + (7 + kp) \equiv x^3 + 7 \pmod p$.
+
+\paragraph{The height that Xedni wanted.} Over $\Q$, the base curve
+$y^2 = x^3 + 7$ has Mordell--Weil rank $0$ ($E(\Q) = \{O\}$), but each $E_k(\Q)$
+carries a \emph{true quadratic N\'eron--Tate canonical height} $\hat h$
+satisfying the parallelogram law
+\begin{equation}
+  \hat h(P_1 + P_2) + \hat h(P_1 - P_2)
+  \;=\; 2\hat h(P_1) + 2\hat h(P_2).
+  \label{eq:ntparallelogram}
+\end{equation}
+The hope is that \eqref{eq:ntparallelogram} supplies the sub-additive height that
+the \emph{static} group $E(\Fp)$ lacks (Section~\ref{sec:firstprinciples}).
+
+\paragraph{Why classical Xedni failed.} Silverman lifted $m$ random points
+$P_1,\dots,P_m \in E(\Fp)$ to $\Z^2$ and tried to fit a single curve through
+them. The resulting lift had huge coefficients and Mordell--Weil rank $\geq m$,
+so no relation appeared: a random lift is too rigid.
+
+\paragraph{The radical inversion (targeted 2-point lift).} Only \emph{two} points
+--- $P=(x_P,y_P)$ and $Q=(x_Q,y_Q)$ --- are lifted, aiming for a low-height
+relation. To place them as integer points $(x_P + a_P p,\, y_P + b_P p)$ and
+$(x_Q + a_Q p,\, y_Q + b_Q p)$ on the \emph{same} $E_k$, one needs
+\begin{equation}
+  (y_P + b_P p)^2 - (x_P + a_P p)^3
+  \;=\; 7 + kp
+  \;=\; (y_Q + b_Q p)^2 - (x_Q + a_Q p)^3 .
+  \label{eq:twopointlift}
+\end{equation}
+Because $y_P^2 - x_P^3 \equiv y_Q^2 - x_Q^3 \equiv 7 \pmod p$, equation
+\eqref{eq:twopointlift} is a \emph{cubic Diophantine equation} in the four
+unknowns $(a_P, b_P, a_Q, b_Q)$ (and $k$).
+
+\paragraph{Honest catch.} For a random $E_k$ passing through both $P$ and $Q$,
+$E_k(\Q)$ \emph{almost always} has rank $\geq 2$ (making the two lifted points
+linearly independent over $\Z$); the probability of hitting rank $1$ --- so that
+$Q = [x']P$ in $E_k(\Q)$ for some \emph{small} $x'$ --- is roughly $1/r$. Even if
+a small-height $k$ is found, the canonical height of the lifted points is
+bounded below by $\tfrac12 \log p$. When the lift \emph{does} land on rank $1$,
+the exponent $x' \equiv x \pmod r$ is read off immediately from the ratio of the
+real/complex elliptic logarithms,
+\[
+  \frac{\omega(\tilde Q)}{\omega(\tilde P)} \in \Q ,
+\]
+in time $O(\mathrm{poly}(\log p))$. So the entire scheme hinges on a rank-$1$
+event of probability $\sim 1/r$.
+
+\paragraph{Toy-curve proposal.} The log proposes testing the exact rank/height
+distribution of $E_k$ on the toy curve ($y^2 = x^3 + 7 + k\cdot 1051$ over the
+small field), to look for any non-trivial bias when $k$ is chosen with small
+conductor (a curve of small conductor may have a systematically smaller
+regulator, and hence a more favourable height distribution). This is a clean,
+bounded experiment that was \emph{not} run in the session. It is listed here as
+untested.
+
+\subsection{Direction B: elliptic-surface fiber transport}
+
+Every isogeny $\phi: E \to E'$ preserves the group order
+$\#E'(\Fp) = r$, so it can never simplify the discrete logarithm. The alternative
+is to embed secp256k1 as the fiber $t = 0$ of a one-parameter elliptic surface
+\begin{equation}
+  E_t:\; y^2 = x^3 + t\,x + 7 .
+  \label{eq:surface}
+\end{equation}
+At $t = 0$, $E_0$ is secp256k1 (hard: prime order $r$). At a nearby
+$t = t_1 \in \Fp$ the fiber is generically easy:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Anomalous.} If $\#E_{t_1}(\Fp) = p$, then $E_{t_1}$ is broken in
+        $O(\log p)$ time by Smart's attack~\cite{Smart1999}.
+  \item \textbf{Smooth order.} If $\#E_{t_1}(\Fp)$ is $B$-smooth, then
+        Pohlig--Hellman breaks it in $O(\log p)$-ish time per factor.
+\end{itemize}
+
+\paragraph{The deformation obstruction.} One would like to deform the entire
+relation $[x]P = Q$ from $t = 0$ to $t = t_1$. Lifting $P, Q$ to arbitrary
+sections $P(t), Q(t)$ breaks $[x]P(t) = Q(t)$ for $t \neq 0$. To \emph{preserve}
+$[x]P(t) = Q(t)$ at $t = t_1$, the section $Q(t)$ would have to be exactly
+$[x]P(t)$, which has degree $O(x^2)$ in $t$ --- quadratic in the secret scalar
+$x$, hence astronomically larger than $x$ itself. The transport therefore does
+not descend to a cheap transfer. Untested; recorded as the exact open question.
+
+\subsection{Closure notes retained for completeness}
+\label{sec:closure-notes}
+
+Four smaller items from the log are collected here; the first two are fully
+closed in the ledger (entries 7--8 of Section~\ref{sec:ledger}) and are only
+cross-referenced.
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Door 1 --- genus-2 bielliptic covering sieve on $j = 0$.} Closed:
+        pullback triviality and $O(p) > \rho$; see ledger entry~7 and
+        Section~\ref{sec:ledger}.
+  \item \textbf{Door 2 --- Hecke $\bmod\,r^2$ incidence.} Closed: no small
+        subfield, $r - 1$ has a $219$-bit prime factor, orbit size
+        $\Theta(r)$; see ledger entry~8 and Section~\ref{sec:ledger}.
+
+  \item \textbf{Why the $2$-vs-$2$ bilinear splitting of Theorem~F fails.}
+        In Theorem~F ($d = 4$), splitting the product as $A(v_0, v_1;\eps) =
+        J_0 J_1$ and $B(v_2, v_3;\eps) = J_2 J_3$ turns
+        $[\eps^3](A \cdot B) \equiv 0 \pmod{p^K}$ into a pure bilinear inner
+        product $\langle a, b \rangle \equiv 0 \pmod{p^K}$. But with $d_E = 4$
+        Eisenstein digits of $\sim 64$ bits each, \emph{each} half $(v_0,v_1)$
+        already ranges over $2^{128}$ pairs, i.e.\ it already sits exactly on the
+        birthday / meet-in-the-middle floor $r^{1/2}$. The split buys no reduction
+        below $\rho$.
+
+  \item \textbf{Why the rank-13 interpolation of $\Phi(v)$ fails.} Since each
+        $J_j(v_j;\eps)$ has degree $3$ in $\eps$, the product $F(\eps) =
+        \prod_{j=0}^{3} J_j(v_j;\eps)$ has degree $12$. Evaluating $F$ at $13$
+        distinct points $\eps_0,\dots,\eps_{12} \in \Fp$ recovers $[\eps^3]F$ as
+        a rank-$13$ separable sum of products,
+        \[
+          \Phi(v) = \sum_{k=0}^{12} \gamma_k \prod_{j=0}^{3} J_j(v_j;\eps_k)
+          \pmod p .
+        \]
+        This does \emph{not} break the $\tau_{\mathrm{alg}} < 11.33$ wall, for two
+        exact reasons:
+        \begin{enumerate}[label=(\roman*),leftmargin=1.6em]
+          \item Over $\Fp$ one cannot sum $\Phi(v)$ over the $v_j$ directly: the
+                indicator is $\mathbf 1[\Phi(v) \equiv 0] =
+                \tfrac1p \sum_t e_p(t\,\Phi(v))$, and $e_p(\cdot)$ turns the sum
+                over $k$ into a \emph{product} over $k$, coupling all $v_j$ again.
+          \item Over $\Z$, each $J_j(v_j;\eps_k) \bmod p$ is still a $b$-bit
+                integer, so the product $\prod_{j=0}^{3} J_j(v_j;\eps_k)$ has
+                height $4b$ --- \emph{worse} than the $3b - 1$ height
+                ($767$ bits) of the direct monomial expansion of
+                Section~\ref{sec:landscape}.
+        \end{enumerate}
+\end{itemize}
+
+\paragraph{Eisenstein base-digit expansion.} The log also audits expanding the
+integer representative $\tilde x \in \Z[\zeta_3]$, $|\tilde x| < r$, directly in
+an Eisenstein base $\beta \in \Z[\zeta_3]$ of norm $N(\beta) = |\beta|^2 = Y$:
+\[
+  \tilde x = \sum_{j=0}^{d-1} c_j \beta^j, \qquad c_j \in D_\beta \subset
+  \Z[\zeta_3], \quad |D_\beta| = Y .
+\]
+Since $|\beta| = Y$, covering $|\tilde x| < r$ requires $|\beta|^d \approx r$,
+i.e.\ $Y^d \approx r$. Each digit $c_j$ lives in a two-dimensional hexagonal
+Voronoi cell $D_\beta \subset \Z[\zeta_3]$ of area $Y$ (radius $\sim Y$), so $d$
+Eisenstein digits span $2d$ real dimensions --- mathematically isomorphic to the
+two-half GLV split ($x = x_1 + \lambda x_2$ with $d$ digits each in base $Y$).
+This recovers Chai--Fan's optimal $A_2$ hexagonal carry grid (a $24\times$ carry
+reduction), but it does \emph{not} reduce the real dimension below $D = 2d$.
+
+\subsection{The first-principles law}
+\label{sec:firstprinciples}
+
+Stepping back from the eight closed avenues, the log isolates a single
+first-principles pattern. Every feasible sub-$\sqrt r$ algorithm in history
+relies on one of exactly two mechanisms:
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{A sub-additive height} (smoothness / index calculus): a map
+        $h: G \to \mathbb{R}_{\geq 0}$ with $h(a \cdot b) \leq h(a) + h(b)$, so that
+        small elements combine into small elements. In $\Fp^\times$, lifting to
+        $\Z$ gives $h(a) = \log |a|$. On $E(\Fp)$ the chord slope
+        $\lambda = (y_2 - y_1)/(x_2 - x_1)$ destroys bit-smallness at \emph{every}
+        addition.
+  \item \textbf{An approximate homomorphism} (Wagner $k$-tree / collision
+        filtering)~\cite{Wagner2002}: in $(\Z/2^{256}\Z, +)$, Wagner's $k$-tree
+        beats the $2^{128}$ birthday barrier (down to $2^{85}$ for $k = 4$,
+        $2^{64}$ for $k = 8$) because one can sort two lists by their leading
+        bits. On $E(\Fp)$, deciding $f(P_1 + P_2) = 0$ by sorting $P_1$ and $P_2$
+        separately requires $f(P_1 + P_2) \approx g(P_1) + h(P_2)$ --- an
+        approximate homomorphism.
+\end{enumerate}
+
+\noindent
+The Fourier Spectrometry test of Section~\ref{sec:ledger} (entry~6) shows that
+$x$, $y$, $\zt$, and the Legendre symbol $\big(\tfrac{x}{p}\big)$ are all
+\emph{spectrally flat} ($\leq 3.11\sqrt r$), which rules out any low-degree
+approximate homomorphism of the second kind.
+
+\begin{remarkx}
+\textbf{The diagnosis.} Every avenue tested failed for the same reason: it stayed
+inside the static group $E(\Fp)$, where neither a sub-additive height nor an
+approximate homomorphism exists. Both open directions above are attempts to
+\textbf{leave} the static curve --- Direction~A by importing the N\'eron--Tate
+height of $E_k(\Q)$, Direction~B by importing an easy fiber $E_{t_1}(\Fp)$ --- and
+both pay an explicit probability or degree penalty for doing so ($\sim 1/r$, and
+$O(x^2)$ respectively). Closing either gap remains open.
+\end{remarkx}

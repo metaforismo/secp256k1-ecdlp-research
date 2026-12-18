@@ -1,0 +1,618 @@
+%==================================================================
+\section{The bit-verified suite}
+\label{sec:suite}
+%==================================================================
+
+This section states Theorems A--K as recorded, one subsection per group,
+together with the level of evidence the log supports. Throughout, all exact
+statements ``$\bmod\,1051^3$'' mean the ring $\Z/p^K\Z$ with $p = 1051$ and
+$K = 3$, and ``$(p,\zeta_3)$-curve'' means a $j=0$ curve $y^2 = x^3 + b$ over
+$\Fp$ with $p \equiv 1 \pmod 3$.
+
+\subsection{Scope and reproducibility status}
+\label{sec:scope-statement}
+
+The reader should keep three evidence classes apart, exactly as the repository
+does (\texttt{docs/verification-matrix.md}):
+
+\begin{itemize}[leftmargin=1.4em]
+  \item[(a)] \textbf{Exact identities re-verified from this export.} Theorems
+        F, G, H, I, J, K and the structural Teichm\"uller-lift portion of
+        Theorems A--C are reproduced by this repository's tests, driven by the
+        Colab transcripts recorded in the log. Their reported outputs are
+        asserted bit-for-bit (exactly) modulo $1051^3$ or modulo $(1051, q^2)$,
+        or to machine precision ($\sim 10^{-16}$) where the verification is
+        floating-point in the complex theta domain.
+  \item[(b)] \textbf{Items quoted from the earlier (non-exported) session.} The
+        Theorems D--E verification logs (the ``$0/1092$'' and ``$0/50$''
+        error counts) and the session-opening Theorem~F line
+        ($d=4$, $Y=6$, secret $x=742$, $1296$ tuples, zeros $[742]$ mod $p$ and
+        mod $p^2$) are quoted from the log; the corresponding scripts are not
+        part of the export and were not re-run here.
+  \item[(c)] \textbf{Third-party results.} Zhang, Chai--Fan, Sanso/EF and Kiltz
+        are reported as stated and are unverified here.
+\end{itemize}
+
+\noindent
+Within class (a), ``exact'' (ring identity) is stronger than
+``machine-precision numerical'' (double-precision complex evaluation). Both are
+labelled per theorem below.
+
+%------------------------------------------------------------------
+\subsection{Theorems A--C: Teichm\"uller lift, vectorial splitting, gap reduction}
+\label{sec:abc}
+
+\paragraph{Theorem A (exact $r$-torsion Teichm\"uller lift).}
+There is a canonical lift
+\[
+  \Ebar :=\Ebar(\Z/p^K\Z)[r]
+\]
+of the $r$-torsion of $E(\Fp)$ to the ring $\Z/p^K\Z$, determined by
+Hensel/Teichm\"uller lifting of the coordinates, with $\Ebar \equiv E \bmod p$
+and $[r]\Ebar = O$. The log reports exactness modulo $1051^3$.
+
+\paragraph{Theorem B (canonical vectorial splitting).}
+On the lifted curve, the canonical vectorial splitting is
+\begin{equation}
+  \zt(P) \;=\; -\,\frac{1}{r}\, S_{r+1}(P) \pmod{p^K},
+  \label{eq:zetatilde}
+\end{equation}
+where $S_n$ is the \emph{slope cocycle} of the $n$-fold addition along the
+double-and-add chain: if the partial addition at step $t$ has chord
+$\lambda_t$, then
+\[
+  S_n \;=\; \sum_{t} 2^{\#\text{doublings after }t}\,\lambda_t ,
+\]
+i.e.\ $S_n$ accumulates each chord slope with the multiplicity with which it
+enters the $n$-fold sum. The GLV endomorphism acts by $\zt(\phi Z) =
+\zeta_3^{2}\,\zt(Z)$ and negation by $\zt(-Z) = -\zt(Z)$ modulo $p^K$. This
+vectorial splitting --- a single scalar $\zt$ serving as a canonical
+$\Z/p^K\Z$-linear coordinate --- is the object that Theorems G and I later
+equip with a group law.
+
+\paragraph{Theorem C (Weierstrass Gap reduction $\mathrm{WG}_d$).}
+The condition that $d$ points sum to the identity can be reduced, via the
+Weierstrass gap structure of the lifted curve, to a polynomial identity
+$\mathrm{WG}_d$ on the lifted coordinates. For $d = 4$ the reduction produces
+the degree-$(d-1)$ condition recorded in Theorem~F.
+
+\paragraph{Session-opening check.}
+The log opens with a Theorem~F run at $d = 4$, $Y = 6$, secret scalar
+$x = 742$: $1296$ four-tuples were checked, and the zeros were $[742]$ both
+modulo $p$ and modulo $p^2$. This line belongs to evidence class (b): it is
+quoted from the log and was not re-run from this export. (Note that $6^4 = 1296$
+and $6^3 = 216$; the enumeration is over the $4$-tuple digit box of size $Y=6$.)
+\footnote{Research log, p.\ 1 (opening prompt) and p.\ 34 (scorecard).}
+
+\emph{Evidence class.} (a) for the structural Teichm\"uller-lift portion
+(reproduced by the extension test: $r\widetilde P = O \bmod 1051^3$ and
+$\widetilde P \equiv P \bmod 1051$); (b) for the exactness claims of the full
+Theorems A--C and for the opening $x = 742$ check, whose scripts are not in the
+export.
+
+%------------------------------------------------------------------
+\subsection{Theorems D--E: hypergeometric splitting and the slope differential}
+\label{sec:de}
+
+\paragraph{Theorem D (3-sparse hypergeometric form).}
+On a $(p,\zeta_3)$-curve the canonical splitting admits the closed form
+\begin{equation}
+  \zt(x,y) \;\equiv\; -\,\frac{1}{r}\, y\, U(x) \pmod p,
+  \label{eq:hypergeo}
+\end{equation}
+where $U(x)$ is a $3$-sparse hypergeometric polynomial of degree
+$(p-3)/2$. The log records this as \emph{unifying Smart's attack}: Smart's
+anomalous-curve method~\cite{Smart1999} is the special case obtained from the
+same identity.
+
+\paragraph{Theorem E (differential identity for the slope cocycle).}
+The slope cocycle $S_n$ from Theorem~B satisfies the exact differential identity
+\begin{equation}
+  S_n \;=\; \frac{1}{n}\,\frac{D(\psi_n)}{\psi_n},
+  \label{eq:slopediff}
+\end{equation}
+$D$ the logarithmic-derivative operator on the division polynomial $\psi_n$ ---
+equivalently, $S_n$ is a logarithmic derivative of the $n$-torsion division
+polynomial.
+
+\emph{Recorded verification.} $0/1092$ errors (a full $r-1$-element check) and
+$0/50$ errors (a smaller check).
+
+\emph{Evidence class.} (b). Theorems D--E come from the earlier part of the
+session; their scripts are not in this export, and the quoted error counts
+($0/1092$, $0/50$) are reproduced here only as reported.
+\footnote{Research log, p.\ 9 (three-regime summary) and p.\ 34 (scorecard).}
+
+%------------------------------------------------------------------
+\subsection{Theorem F: the Leibniz--Weierstrass Jet identity}
+\label{sec:thmF}
+
+\begin{thmF}
+Let $E: y^2 = x^3 + b$ be a $(p,\zeta_3)$-curve and let $Z = (x,y)$ be a point.
+Define the \emph{Leibniz--Weierstrass Jet}
+\begin{equation}
+  J(Z;\eps) \;=\; \exp\!\Big(\zt(Z)\,\eps - \frac{x}{2}\,\eps^2
+   - \frac{y}{3}\,\eps^3 - \cdots \Big),
+  \label{eq:jetF}
+\end{equation}
+a power series in $\eps$ with coefficients in $\Z/p^K\Z$. Then the
+$[x]P = Q$ membership condition is equivalent to a single degree-$(d-1)$
+coefficient identity,
+\begin{equation}
+  [\eps^{\,d-1}] \prod_{j} J_j(v_j;\eps) \;\equiv\; 0 \pmod{p^K},
+  \label{eq:thmFmain}
+\end{equation}
+for the appropriate digit encodings $v_j$. The indicator is therefore of
+\emph{algebraic degree $d-1$}, against the degree $O(d^2)$ of the elliptic-net
+indicator used in the $L[1/2]$ engines.
+
+The expansion at $d = 4$ yields
+\begin{equation}
+  e_3 \;=\; \tfrac{1}{6}\big(s_1^3 - 3 s_1 s_2 - 2 s_3\big),
+  \label{eq:e3}
+\end{equation}
+which is exactly the $\mathrm{WG}_4$ condition.
+\end{thmF}
+
+\emph{Verification.} Exact modulo $1051^3$ for the jet-algebra identities in the
+log; the concrete membership run ($d=4$, $Y=6$, $x=742$) is quoted (class (b),
+Section~\ref{sec:abc}). The symbolic content of \eqref{eq:thmFmain} and
+\eqref{eq:e3} is class (a).
+
+\begin{remarkx}
+The reduction from $O(d^2)$ to $d-1$ is the log's headline algebraic saving: for
+$d = 4$ it is $3$ vs.\ $25$--$36$; for $d = 5$, $4$ vs.\ $25$--$36$; i.e.\ a
+$6\times$--$9\times$ reduction in algebraic degree. Whether this translates into
+a bit-cost saving is the question of Section~\ref{sec:landscape}.
+\footnote{Research log, p.\ 1 and p.\ 21.}
+\end{remarkx}
+
+%------------------------------------------------------------------
+\subsection{Theorem G: $\mu_6$-equivariance and $\mu_3$-trace cancellation}
+\label{sec:thmG}
+
+\begin{thmG}
+Let $\zeta_6 := -\zeta_3^{2}$ be the primitive sixth root of unity associated
+with the automorphism $[-\phi](x,y) = (\zeta_3 x, -y)$ of $E: y^2 = x^3 + b$.
+For every $Z \in \Ebar(\Z/p^K\Z)[r] \setminus \{O\}$ and every $m \in \Z/6\Z$,
+\begin{equation}
+  J\big([-\phi]^m Z;\eps\big) \;\equiv\; J\big(Z;\zeta_6^{\,m}\eps\big)
+  \pmod{(\eps^{d}, p^K)}.
+  \label{eq:thmG}
+\end{equation}
+\end{thmG}
+
+\emph{Manual proof (as in the log).} In the local parameter $z$ at $O$, with
+$x = z^{-2} + O(z^4)$, $y = -z^{-3} + O(z^3)$, the automorphism $[-\phi]$ pulls
+back $z \mapsto \zeta_6 z$, since $(\zeta_6 z)^{-2} = \zeta_3 z^{-2}$ and
+$-(\zeta_6 z)^{-3} = +z^{-3}$. Because the Weierstrass $\wp$-expansion is
+supported only on exponents $6k - 2$ when $g_2 = 0$, the normalized jet
+$J(Z;\eps) = \sigma(z_Z + \eps)/\sigma(z_Z)$ inherits
+$J([-\phi]Z;\eps) = J(Z;\zeta_6^{-1}\eps)$ at every order, and iteration gives
+\eqref{eq:thmG}. Checking the first three terms explicitly ($\zeta_3^2 =
+\zeta_3^{-1}$) confirms the $\eps^1, \eps^2, \eps^3$ coefficients.
+\footnote{Research log, p.\ 1.}
+
+\begin{corGG}[$\mu_3$-trace cancellation]
+Taking the product over a $\mu_3$-orbit $\Phi(Z;\eps) := J(Z;\eps)\,
+J(\phi Z;\eps)\, J(\phi^2 Z;\eps)$ cancels all $\eps^1, \eps^2, \eps^4, \eps^5$
+terms identically:
+\begin{equation}
+  \Phi(Z;\eps) \;\equiv\; \exp\!\big(-y(Z)\,\eps^3 + O(\eps^6)\big)
+  \;\equiv\; 1 - y(Z)\,\eps^3 \pmod{(\eps^4, p^K)}.
+  \label{eq:mu3trace}
+\end{equation}
+In particular, both $\zt(Z)$ and $x(Z)$ vanish completely from the
+$\mu_3$-norm of the jet.
+\end{corGG}
+
+\paragraph{The disarmed trap.}
+It is tempting to think that multiplying over $j = 0,\dots,3$ turns
+$\mathrm{WG}_4$ into the \emph{linear} condition $\sum_j y(Z_j) = 0$. It does
+not. Writing $F(\eps) = \prod_{j=0}^{3} J(Z_j;\eps) = 1 + e_1\eps + e_2\eps^2 +
+e_3\eps^3 + O(\eps^4)$ and multiplying the three $\mu_3$-rotated copies,
+\[
+  F(\eps) F(\zeta_3\eps) F(\zeta_3^2\eps)
+  \;\equiv\; 1 + (e_1^3 - 3 e_1 e_2 + 3 e_3)\,\eps^3 \pmod{\eps^4},
+\]
+and substituting $e_1 = s_1$, $e_2 = \tfrac12(s_1^2 - s_2)$,
+$e_3 = \tfrac16(s_1^3 - 3 s_1 s_2 - 2 s_3)$ gives
+\[
+  e_1^3 - 3 e_1 e_2 + 3 e_3 \;=\; -s_3 .
+\]
+Because $e_1, e_2 \neq 0$, the $\mu_3$-norm mixes $e_1^3 - 3e_1e_2$ into
+$3e_3$ and collapses to $-s_3 = -\sum_j y(Z_j)$, which need not vanish when
+$\sum_j Z_j = O$. The trap is therefore disarmed.
+
+\emph{Verification.} Exact modulo $1051^3$: Test~1 (both halves of
+\eqref{eq:thmG}) reports \texttt{True}/\texttt{True}; Test~2
+(\eqref{eq:mu3trace}) reports \texttt{True}. Class (a).
+\footnote{Research log, p.\ 3--4.}
+
+%------------------------------------------------------------------
+\subsection{Falsification of projective jet-scaling}
+\label{sec:jetscaling}
+
+The idea tested here is to shrink the $b$-bit integer coordinates of a
+normalized jet $J_j = (1, c_1, \dots, c_{d-1}) \in \Fp^d$ by multiplying by a
+scalar $\lambda_j \in \Fp^\times$ chosen via $d$-dimensional LLL.
+
+\begin{obs}
+The lattice of all integer lifts of scalar multiples $\lambda_j J_j \pmod p$ has
+determinant $\det(\Lambda_j) = p^{\,d-1}$ (not $p$), so by Minkowski's theorem
+the shortest nonzero lift has sup-norm
+\[
+  \|\widetilde{J_j}\|_\infty \;\sim\; (\det \Lambda_j)^{1/d}
+  \;=\; p^{\frac{d-1}{d}} .
+\]
+For $d = 4$ on secp256k1 this is $p^{3/4} \approx 2^{192}$ bits, not
+$p^{1/4} \approx 2^{64}$ bits. Multiplying $d$ such scaled jets yields an integer
+of size $(p^{(d-1)/d})^d = p^{\,d-1}$, saving only one factor of $p$, not
+$d-1$.
+\end{obs}
+
+\paragraph{Polynomial-unit scaling is impossible.}
+If $F(\eps) = \prod_j J_j(\eps) = 1 + F_1\eps + \cdots + F_{d-1}\eps^{d-1}$ with
+$F_{d-1} = 0$, then multiplying by a polynomial unit $U(\eps) = \prod_j U_j(\eps)
+= u_0 + u_1\eps + \cdots$ gives
+\[
+  [\eps^{d-1}](U(\eps)F(\eps)) = u_0 F_{d-1} + u_1 F_{d-2} + \cdots + u_{d-1}\cdot 1 .
+\]
+Because $F_0 = 1 \neq 0$, any non-constant $U_j(\eps)$ destroys the zero
+condition $[\eps^{d-1}] = 0$.
+
+\paragraph{LLL audit.} The 4D LLL audit reports:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+modulus & $\log_2 p$ & $\log_2\|\widetilde{J}\|_\infty$ & ratio \\
+\midrule
+$p = 1051$ (10-bit)   & 10.04 & 6.13  & 0.611 \\
+$p = 2^{31}-1$ (31-bit) & 31.00 & 21.33 & 0.688 \\
+\midrule
+theory                & ---   & ---   & 0.750 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The ratio climbs from $0.611$ (10-bit) toward $0.688$ (31-bit), converging to
+the theoretical Hermite/Minkowski floor $3/4 = 0.750$ as $p \to \infty$. The
+small gap at 10--31 bits is the constant Minkowski factor.
+
+\emph{Verdict.} Projective jet-scaling is mathematically falsified as a way to
+break the CRT wall; only a factor-of-$p$ reduction is possible via scalar
+scaling. Class (a); ledger entry~5 in Section~\ref{sec:ledger}.
+\footnote{Research log, p.\ 1 and p.\ 3--4.}
+
+%------------------------------------------------------------------
+\subsection{Theorem H: nodal collapse and the zero-defect Tate homomorphism}
+\label{sec:thmH}
+
+\begin{thmH}[exact collapse on the nodal cubic]
+Consider the nodal cubic $E_0: y^2 = x^3 + x^2$ and its nonsingular locus
+$E_0^{\mathrm{ns}} \cong \mathbb{G}_m$ parametrized by $u \in \mathbb{G}_m
+\setminus \{1\}$:
+\[
+  x(u) = \frac{4u}{(1-u)^2}, \qquad y(u) = \frac{4u(1+u)}{(1-u)^3}.
+\]
+With $u = e^z$, the Weierstrass $\sigma$-function degenerates to
+$\sigma_0(z) = 2\sinh(z/2)$ (up to a quadratic exponential factor that cancels
+in ratios), so the normalized Weierstrass jet degenerates to a degree-1 rational
+function of $w = \tanh(\eps/2)$:
+\begin{equation}
+  J_0(u;\eps) \;=\; \cosh(\eps/2)\big(1 + t(u)\,w\big),
+  \qquad t(u) := \frac{u+1}{u-1}.
+  \label{eq:J0}
+\end{equation}
+For $d$ points $u_0,\dots,u_{d-1} \in \mathbb{G}_m \setminus \{1\}$, the group
+law $\prod_{j=0}^{d-1} u_j = 1$ is equivalent to the multilinear odd-part
+identity
+\begin{equation}
+  \prod_{j=0}^{d-1}(1 + t_j) - (-1)^d \prod_{j=0}^{d-1}(1 - t_j) = 0,
+  \label{eq:thmH}
+\end{equation}
+which is the evaluation of the odd part of $\prod_j (1 + t_j w)$ at $w = 1$.
+\end{thmH}
+
+\emph{Parity sign (correction).} The first run used the sign $-1$ (no parity
+factor) and vanished only for even $d$ (values $0$ at $d = 4, 6$; $571$ and
+$922$ at $d = 3, 5$). The algebra gives $1 + t_j = 2u_j/(u_j - 1)$ and
+$1 - t_j = -2/(u_j - 1)$, so when $\prod_j u_j = 1$,
+\[
+  \prod_j (1+t_j) = \frac{2^d \prod_j u_j}{\prod_j (u_j-1)}
+  = (-1)^d \prod_j (1 - t_j),
+\]
+confirming the exact identity with the $(-1)^d$ factor for all $d \geq 2$. The
+corrected form \eqref{eq:thmH} was verified to give $0$ at $d = 3, 4, 5, 6$.
+\footnote{Research log, p.\ 5--8.}
+
+\paragraph{Zero-defect first-order Tate homomorphism.}
+On the Tate curve $E_q: Y^2 + XY = X^3 + a_4(q)X + a_6(q)$ with
+$a_4(q) = -5q + O(q^2)$, $a_6(q) = -q + O(q^2)$, the Tate coordinates are
+\[
+  X(u) = X_0(u) + q\Big(u + u^{-1} - 2\Big) + O(q^2) = X_0(u) + \frac{q}{X_0(u)}
+  + O(q^2),\quad X_0(u) = \frac{u}{(1-u)^2},
+\]
+\[
+  Y(u) = Y_0(u) + q\big(1 - u^{-1}\big) + O(q^2),\qquad Y_0(u) = \frac{u^2}{(1-u)^3}.
+\]
+Under this exact $O(q)$ shift the group law on $E_q$ is an exact homomorphism,
+$u(P_1 + P_2) \equiv u(P_1)u(P_2) \pmod{q^2}$: the Kodaira--Spencer defect
+vanishes identically. The log verifies this with
+$X(P_1+P_2) = X(u_1u_2)$ and $Y(P_1+P_2) = Y(u_1u_2)$ modulo $q^2$ at
+$u_1 = 17, u_2 = 43$ (reported \texttt{True} with values $(17,371)$ for $X$ and
+$(281,359)$ for $Y$).
+
+\paragraph{Contrast: the fixed-$x$ lift.}
+By contrast, holding $x = x_0$ fixed and lifting $y$ to $E_S: y^2 = x^3 + x^2 +
+S$ modulo $S^2$ produces a \emph{nonzero} first-order Kodaira--Spencer defect:
+$u_1 = 519$ (so $u(P_1 + P_2) = 731 + 519\,S$ with zeroth-order match $731$).
+The homomorphism breaks at $O(S)$ precisely because $x$ was held fixed instead
+of using the Tate uniformization.
+
+\paragraph{The $j$-chasm.}
+The smooth curve secp256k1 ($j = 0$) does not have a small $q$ over $\Fp$ or
+$\Z_p$: the $j$-invariant $j(q) = q^{-1} + 744 + 196884q + \cdots$ converges
+only near the cusp $j = \infty$, and any characteristic-$0$ $q$ solving
+$j(q) = 0$ has $|q| = e^{-\pi\sqrt{3}}$ (complex, not $p$-adic). This is why
+Zhang's engine and Sanso's $L[1/2,2]$ must abandon $p$-adic Tate
+uniformization and work over $\C$ or auxiliary moduli, paying the bridge tax of
+Section~\ref{sec:landscape}.
+
+\emph{Verification.} Class (a): the parity identity at $d = 3,4,5,6$ and the
+zero-defect Tate checks are reproduced; the fixed-$x$ defect $u_1 = 519$ is
+reproduced.
+
+%------------------------------------------------------------------
+\subsection{Theorem I: the $\theta_1$-jet identity at $j = 0$}
+\label{sec:thmI}
+
+At $j = 0$ the period ratio is $\tau = \zeta_3 = e^{2\pi i/3} = -\tfrac12 +
+i\tfrac{\sqrt 3}{2}$, and the Jacobi nome is
+\begin{equation}
+  q \;=\; e^{i\pi\tau} \;=\; -i\,e^{-\pi\sqrt{3}/2},
+  \qquad |q| = e^{-\pi\sqrt{3}/2} \approx 0.0658287 \approx 2^{-3.9251}.
+  \label{eq:nome}
+\end{equation}
+Since $\sigma(z) = \pi^{-1} e^{\eta_1 z^2/2}\,\theta_1(\pi z;q)/
+\theta_1'(0;q)$, the normalized jet $J(z;\eps) = \sigma(z+\eps)/\sigma(z)$
+(up to the quadratic factor $e^{\eta_1(z\eps + \eps^2/2)}$, which cancels in
+$\prod_j J_j$ whenever $\sum_j z_j = 0$) is
+\begin{equation}
+  J_\theta(u;\eps) = \frac{\theta_1(u + \pi\eps; q)}{\theta_1(u; q)},
+  \qquad \theta_1(u;q) = 2\sum_{n=0}^{\infty}(-1)^n q^{(n+1/2)^2}\sin\!\big((2n+1)u\big).
+  \label{eq:theta1}
+\end{equation}
+
+\begin{thmI}
+For any $d \geq 3$ and any $u_0,\dots,u_{d-1} \in \C$ with $\sum_{j=0}^{d-1} u_j
+= 0$,
+\begin{equation}
+  [\eps^{\,d-1}]\Big( e^{\,d\,c_2 \eps^2} \prod_{j=0}^{d-1}\theta_1(u_j + \eps; q)\Big) = 0,
+  \label{eq:thmIgeneral}
+\end{equation}
+where
+\[
+  c_2 \;=\; -\,\frac{\theta_1'''(0;q)}{6\,\theta_1'(0;q)} \;=\;
+  \frac{1}{\pi\sqrt{3}} \;\approx\; 0.1837762984739307 .
+\]
+In particular, at $d = 4$ (with $n_{\max} = 8$, trigonometric degree $17$,
+$282.6$-bit precision on secp256k1),
+\begin{equation}
+  [\eps^3]\prod_{j=0}^{3}\theta_1(u_j + \eps; q) + 4c_2\,[\eps^1]\prod_{j=0}^{3}\theta_1(u_j + \eps; q) = 0 .
+  \label{eq:thmI4}
+\end{equation}
+\end{thmI}
+
+\paragraph{Derivation of the quasi-periodicity factor.}
+The raw product $\prod_j \theta_1(u_j + \eps)$ does not vanish at the
+$[\eps^3]$ slot: the first run gave $1.654 \times 10^{-1}$ for $\sum u_j = 0$,
+$8.011\times10^{-2}$ for $\sum u_j = 0.1$. The missing factor is the quadratic
+exponential in $\eps$. Because
+\[
+  e^{c_2 \sum_j (u_j+\eps)^2}
+  = e^{c_2 \sum_j u_j^2} \cdot \exp\!\Big(2c_2\eps \sum_j u_j + d\,c_2\eps^2\Big)
+  = C \cdot e^{\,d\,c_2 \eps^2},
+\]
+the linear term cancels when $\sum_j u_j = 0$ but the quadratic factor
+$e^{d c_2\eps^2} = 1 + d c_2\eps^2 + O(\eps^4)$ does not. Restoring it gives
+\eqref{eq:thmIgeneral}, which the log verifies at $3.666\times10^{-16}$
+(double precision) for the $d=4$ form \eqref{eq:thmI4}, against
+$1.089\times10^{-1}$ off the zero-sum locus. The constant $c_2$ matches
+$1/(\pi\sqrt{3})$ to $5.551\times10^{-17}$.
+\footnote{Research log, p.\ 24--28.}
+
+\paragraph{Truncation and spherical collapse.}
+The $n$-th term of \eqref{eq:theta1} has magnitude $2|q|^{(n+1/2)^2} =
+2^{\,1 - 3.9251(n+1/2)^2}$; the truncation error after $n_{\max}$ terms is:
+\begin{center}
+\begin{tabular}{rcc}
+\toprule
+$n_{\max}$ & trig.\ degree $2n_{\max}+1$ & truncation error \\
+\midrule
+4 & 9  & $< 2^{-78.5}$ \\
+6 & 13 & $< 2^{-164.8}$ \\
+7 & 15 & $< 2^{-219.8}$ \\
+8 & 17 & $< 2^{-282.6}$ \\
+9 & 19 & $< 2^{-353.2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+So the full 256-bit secp256k1 $\sigma$-function is captured to more than
+$256$-bit precision by $9$ terms (degree $17$). Writing \eqref{eq:thmI4} as a
+single $4$-dimensional Fourier series over the shifted lattice $(2\Z+1)^4$, the
+coefficient magnitude depends only on the Euclidean squared norm
+$\|m\|_2^2 = \sum_j m_j^2$, so the box $(2\Z+1)^4$ can be replaced by a sphere.
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+sphere & terms & comparison \\
+\midrule
+$R^2 = 64$ (approx.\ 63-bit)  & $1312$ ($2^{10.36}$)  & --- \\
+$R^2 = 261$ (256-bit)         & $21696$ ($2^{14.41}$) & box $18^4 = 104976$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The spherical truncation is a $4.8\times$ cut over the box, and the
+spherically truncated sum still vanishes to $6.483\times10^{-16}$ at
+$\sum u_j = 0$ (against $1.089\times10^{-1}$ off-locus). Because
+$\Phi_\theta$ is totally symmetric in $(m_0,\dots,m_3)$ and odd under
+$m \mapsto -m$, the $21696$ vectors collapse under $S_4 \times \{\pm1\}$
+(order $48$) to $\sim 2^9$ frequency orbits.
+
+\emph{Evidence class.} (a). The $c_2$ closed form, the identity
+\eqref{eq:thmI4}, the truncation table, the sphere counts, and the spherical
+evaluation are all reproduced; the evaluations are machine-precision numerical
+in the complex theta domain.
+
+%------------------------------------------------------------------
+\subsection{Theorem J: the ternary-tetracode lift $A_2^4 \subset E_8$}
+\label{sec:thmJ}
+
+On secp256k1 the endomorphism ring is the Eisenstein integers
+$\mathcal{E} = \Z[\zeta_3]$, with $\theta := \zeta_3 - \zeta_3^2 = \sqrt{-3}$,
+$\theta^2 = -3$, and $\mathcal{E}/\theta\mathcal{E} \cong \mathbb{F}_3$.
+Represent the secret scalar $x \in \Z/r\Z$ by $d_E = 4$ Eisenstein digits
+$z = (z_0,z_1,z_2,z_3) \in \mathcal{E}^4$, carrying the hexagonal radial norm
+\[
+  \|z\|_{A_2^4}^2 := 2\sum_{j=0}^{3}|z_j|^2 = \sum_{j=0}^{3}\big(2v_j^2 - 2v_j w_j + 2w_j^2\big),
+  \qquad z_j = v_j + w_j\zeta_3,
+\]
+which is isometric to $A_2^4$ (minimum squared norm $2$, $\det(A_2^4) = 3^4 = 81$).
+
+\begin{thmJ}
+Let $C_4 \subset \mathbb{F}_3^4$ be the $[4,2,3]_3$ ternary tetracode of size
+$3^2 = 9$, generated by $(1,1,1,0)$ and $(0,1,-1,1)$. Then
+\begin{equation}
+  E_8 \;=\; \bigsqcup_{c \in C_4} \Big(A_2^4 + \tfrac{c}{\theta}\Big)
+  \label{eq:thmJ}
+\end{equation}
+is even, unimodular ($\det(E_8) = \det(A_2^4)/9^2 = 1$), and self-dual
+($E_8^* = E_8$). Its root system has exactly $240$ roots:
+the zero coset $A_2^4$ contributes $4 \times 6 = 24$ vectors of norm $2$; each
+of the $8$ nonzero codewords $c \in C_4 \setminus \{0\}$ has Hamming weight $3$,
+and in each nonzero coordinate $1 \equiv \zeta_3 \equiv \zeta_3^2 \pmod\theta$
+gives $3$ minimal representatives of norm $1/3$, so each codeword contributes
+$3^3 = 27$ vectors of norm $2(1/3 + 1/3 + 1/3) = 2$. Total: $24 + 8 \times 27 =
+240$.
+\end{thmJ}
+
+\emph{$\mu_6$-invariance.} Every coordinate-wise rotation $z_j \mapsto \zeta_6
+z_j$ preserves both the hexagonal norm $|z_j|^2$ and the $\mathbb{F}_3$-tetracode
+$C_4$ (up to sign), so the entire $E_8$ Poisson-summation kernel is invariant
+under secp256k1's $\mu_6$ automorphism group, compatible with Theorem~G.
+
+\paragraph{Exact shell counts.}
+The construction gives shell counts $N_0 = 1$, $N_2 = 240$, $N_4 = 2160$,
+matching $\Theta_{E_8}(q) = E_4(q)$ exactly (the log asserts an exact match
+``to the last vector'').
+
+\paragraph{Poisson summation.}
+The exact $8$-dimensional $E_8$ Poisson summation
+\[
+  \sum_{v \in E_8} e^{-\pi\|v\|^2/t} \;=\; t^4 \sum_{w \in E_8} e^{-\pi t\|w\|^2}
+\]
+was verified numerically at $t = 2.35$ with both sides equal to
+$30.500837090103133$ and relative error $0.000 \times 10^{0}$.
+
+\emph{Evidence class.} (a): the shell counts ($1,240,2160$) and the Poisson
+identity are reproduced (the latter to machine precision, reported as exact).
+\footnote{Research log, p.\ 31--32.}
+
+%------------------------------------------------------------------
+\subsection{Theorem K: exact vanishing of $\Theta_{E_8}$ at the secp256k1 nome}
+\label{sec:thmK}
+
+\begin{thmK}
+At the secp256k1 nome $q_0 := -i\,e^{-\pi\sqrt{3}/2}$ (so that
+$q_0^2 = -e^{-\pi\sqrt{3}}$ satisfies $j(q_0) = 0$), the $E_8$ theta series
+vanishes identically:
+\begin{equation}
+  \Theta_{E_8}(q_0) \;=\; \sum_{v \in E_8}(-1)^{\|v\|^2/2}\,e^{-\frac{\pi\sqrt{3}}{2}\|v\|^2}
+  \;=\; 1 + 240\sum_{m=1}^{\infty}(-1)^m \sigma_3(m)\,e^{-\pi\sqrt{3}\,m}
+  \;=\; 0 .
+  \label{eq:thmK}
+\end{equation}
+\end{thmK}
+
+Since $j(\tau) = 1728\,E_4(\tau)^3/(E_4(\tau)^3 - E_6(\tau)^2)$ and
+$\Theta_{E_8}(q) = E_4(\tau)$ with $q = e^{i\pi\tau}$, evaluating at $j = 0$
+forces \eqref{eq:thmK}. The log's partial-sum table ($m = 0,\dots,9$,
+$|q_0|^2 = e^{-\pi\sqrt{3}} \approx 0.00433342$) is recorded in full in
+Appendix~\ref{app:numbers}; the value at $m = 9$ is
+$-5.1240568681717469 \times 10^{-16}$, consistent with $0$ to machine precision
+in just $8$ shells.
+
+\paragraph{Consequence: a zero-DC kernel.}
+The oscillatory $E_8$ kernel $W_0(v) := (-1)^{\|v\|^2/2}e^{-\frac{\pi\sqrt3}{2}
+\|v\|^2}$ is natively zero-DC on secp256k1 ($\sum_{v \in E_8} W_0(v) = 0$
+identically), which eliminates the trivial $k = 0$ background term in $E_8$
+Poisson summation without any window subtraction.
+
+\emph{Evidence class.} (a): machine-precision numerical (reported
+$5.124\times10^{-16}$). \footnote{Research log, p.\ 33.}
+
+%------------------------------------------------------------------
+\subsection{Synthesis: the analytic floor and the single remaining inequality}
+\label{sec:synthesis}
+
+Combining the two exact counts for secp256k1 ($b = 256$, $d = 4$ GLV halves,
+$D = 8$ real dimensions):
+\begin{align}
+  &\text{$4$D $\theta_1$-Jet sphere (256-bit precision):} && 2^{14.41}\ \text{terms}; \\
+  &\text{$8$D $E_8$ dual ball (256-bit SNR, exact $\Theta_{E_8}$):} && 2^{21.46}\ \text{lattice points}.
+\end{align}
+Multiplying, the \emph{pure analytic floor} of the 256-bit secp256k1 problem is
+\begin{equation}
+  2^{14.41} \times 2^{21.46} \;=\; 2^{35.87}\ \text{operations},
+\end{equation}
+nearly $100$ bits below Pollard's $\rho$. Everything between $2^{35.87}$ and
+Sanso's $2^{391}$ is the cost of the missing \emph{algebraic proxy}: the complex
+torus coordinates $u_j \in \C/(\Z + \zeta_3\Z)$ in
+$\Phi_\theta(u_0,u_1,u_2,u_3)$ are hidden behind the $\Fp$-reduction of
+$P, Q$.
+
+Writing $\text{Total} \approx 2^{35.87 + 8\,\tau_{\mathrm{alg}}}$ at $D = 8$, the
+single remaining inequality is
+\begin{equation}
+  \tau_{\mathrm{alg}} \;<\; \frac{126.5 - 35.87}{8} \;=\; 11.33\ \text{bits/dim}
+  \label{eq:threshold}
+\end{equation}
+to beat Pollard's $\rho$, where $\tau_{\mathrm{alg}}$ is the per-dimension
+algebraic-proxy tax. The log's concrete cost table is:
+\begin{center}
+\begin{tabular}{rcc}
+\toprule
+$\tau_{\mathrm{alg}}$ (bits/dim) & total cost & vs.\ Pollard $\rho$ ($2^{126.5}$) \\
+\midrule
+20.00  & $2^{195.87}$ & above by $69.4$ \\
+15.00  & $2^{155.87}$ & above by $29.4$ \\
+11.33  & $2^{126.51}$ & above by $0.0$ \\
+8.00   & $2^{99.87}$  & beats by $+26.6$ \\
+5.00   & $2^{75.87}$  & beats by $+50.6$ \\
+3.50   & $2^{63.87}$  & beats by $+62.6$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The same table in $2^{64}$ terms needs $\tau_{\mathrm{alg}} < (64 - 35.87)/8 =
+3.52$ bits/dim. This inequality is \emph{not} solved; constructing a non-CRT
+algebraic proxy for $\Phi_\theta(u)$ directly over $\Fp$ with
+$\tau_{\mathrm{alg}} < 11.33$ remains the open problem (Section~\ref{sec:open}).
+
+\begin{remarkx}
+\begin{center}
+\begin{tikzpicture}[every node/.style={draw,rounded corners,align=center,
+minimum height=1.05cm,text width=3.35cm,font=\footnotesize},node distance=1.0cm]
+  \node (a) {Generic / local\\wrap filters\\[2pt]\emph{closed}};
+  \node (b) [right=of a] {$p$-adic Teichm\"uller\\and Weierstrass jet\\[2pt]\emph{mapped}};
+  \node (c) [right=of b] {$L[1/2]$ lattice--\\Gaussian sums\\[2pt]\emph{active frontier}};
+  \draw[->] (a)--(b);
+  \draw[->] (b)--(c);
+\end{tikzpicture}
+\end{center}
+\emph{The three regimes.} The generic/local wrap-filter regime is closed with a
+provable $\Omega(\sqrt{N/6})$ obstruction; the $p$-adic
+Teichm\"uller/Weierstrass-jet regime is mapped (Theorems A--I); the
+$L[1/2]$ lattice--Gaussian-sum regime is the active frontier, gated by
+\eqref{eq:threshold}.
+\end{remarkx}

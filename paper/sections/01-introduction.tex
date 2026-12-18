@@ -1,0 +1,90 @@
+%==================================================================
+\section{Introduction}
+%==================================================================
+
+\subsection{Provenance}
+
+This note is a faithful consolidation of a single human--AI research dialogue,
+\emph{Attacco ECDLP Subesponenziale} (December 2026, 35 pages), archived for
+provenance at \sourcelog{}. It is not
+an independent derivation: it gathers the log's results, states each at the
+level of evidence the log itself supports (exact, machine-precision numerical,
+derived, or conjecture), and points every numerical claim at the corresponding
+verification artefact in this repository. Where the log is ambiguous or where a
+result belongs to the earlier, non-exported part of the session, this is stated
+explicitly rather than smoothed over (see the scope statement at the end of
+Section~\ref{sec:suite}).
+
+The identities labelled Theorem~F, G, H, I, J, K and the structural portion of
+Theorems~A--C are re-verified by this repository's test suite from the exported
+log output. The Theorems~D--E verification logs and the session-opening
+Theorem~F line are quoted from the log and were not re-run from this export. The
+Zhang, Chai--Fan, Sanso/EF and Kiltz figures are third-party results, quoted as
+reported, unverified here. This three-way split is the topic of
+Section~\ref{sec:integrity} and of \texttt{docs/verification-matrix.md}.
+
+\subsection{Context (December 2026)}
+
+The log is situated in an active and rapidly moving week of ECDLP
+announcements, which it reports as follows (all unverified here):
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Zhang} (16 Dec 2026), preprint \texttt{arXiv:2612.02490v1},
+        claims an $L[1/2,\sqrt{12}]$ algorithm for the ECDLP, developed largely
+        by OpenAI Codex.
+  \item A quick improvement to $L[1/2,\sqrt{6}]$ for a special class of curves
+        (those of low discriminant); the log associates this with a
+        \emph{Chai--Fan lock} of $2^{570.7}$ at 256 bits (with memory
+        $\sim 2^{203}$ and a concrete cost $\sim 2^{1490}$).
+  \item \textbf{Sanso / Ethereum Foundation} (17 Dec 2026): a from-first-
+        principles $L[1/2,2]$ engine, concrete cost
+        $2^{304+87} = 2^{391}$ at 256 bits, memory $2^{53}$, crossover with
+        Pollard's $\rho$ at about $2{,}104$ bits.
+  \item \textbf{Kiltz} (preprint \texttt{arXiv:2612.03048v1}) obtained the same
+        asymptotic bound independently, with extensive use of Astra and a
+        substantially larger hidden factor; a Lean~4 statement is to follow.
+  \item \textbf{Zhang} (preprint \texttt{arXiv:2612.02475v1}), characteristic
+        $2$: a polynomial-time $F_{2^n}$ algorithm via a
+        $\bmod\,L^2$ incidence system.
+  \item An Ethereum Foundation / Justin Drake warning dated 16 Dec 2026. The
+        log is explicit that the ``days, not weeks'' framing targets
+        \textbf{BN254} (a pairing-friendly curve of embedding degree $12$,
+        relevant to Tornado Cash) and \emph{not} secp256k1; the unpublished
+        general-curve attack is not verified against secp256k1.
+\end{itemize}
+
+The log's own summary of the week is that the whole $L[1/2]$ family dropped
+from $2^{7971}$ (Zhang) to $2^{1490}$ (Chai--Fan) to $2^{391}$ (Sanso/EF) in
+about 48 hours, and that this path, although still galactic, is the one live
+frontier on secp256k1.
+
+\subsection{Contributions}
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item A consolidated, evidence-labelled statement of a bit-verified suite of
+        exact identities on secp256k1 ($j=0$) and on the toy curve over
+        $\mathbb{F}_{1051}$: Theorems A--K (Section~\ref{sec:suite}).
+  \item An eight-avenue falsification ledger, each avenue closed with an exact
+        obstruction and its numeric verification (Section~\ref{sec:ledger}).
+  \item A calibrated non-asymptotic $L[1/2]$ cost model, reverse-engineered from
+        Sanso's published data point, together with a decomposition of the
+        hidden per-dimension tax $\tau_{\mathrm{total}} = \tau_{\mathrm{tail}} +
+        \tau_{\mathrm{carry}} + \tau_{\mathrm{alg}} \approx 26$ bits/dim and an
+        exact covolume computation $\det(\Lambda_{\mathrm{Jet}})$
+        (Section~\ref{sec:landscape}).
+  \item The identification of the pure analytic floor, $2^{35.87}$ operations,
+        and of the single remaining inequality $\tau_{\mathrm{alg}} < 11.33$
+        bits/dim that separates it from beating Pollard's $\rho$
+        (Sections~\ref{sec:suite} and~\ref{sec:landscape}).
+  \item A set of clearly-marked, untested open directions
+        (Section~\ref{sec:open}).
+\end{enumerate}
+
+\subsection{Honesty statement}
+
+Every $L[1/2]$ algorithmic cost reported here is galactic at 256 bits; the
+crossover figures concern curves of $\sim 2{,}000$ bits, not secp256k1. The
+analytic floor $2^{35.87}$ is the cost of an \emph{idealised} machinery that
+assumes the missing algebraic proxy; it is not an attack. Nothing in this note
+breaks, weakens, or predicts a break of secp256k1. Third-party results are
+reproduced only as reported in the log and carry no endorsement.

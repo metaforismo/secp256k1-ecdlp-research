@@ -1,0 +1,25 @@
+\begin{abstract}
+\noindent
+This note consolidates a December 2026 human--AI research log on the
+elliptic-curve discrete logarithm problem (ECDLP) over \emph{secp256k1}
+($y^2 = x^3 + 7$, $j = 0$) and over the toy curve $y^2 = x^3 + 7$ over
+$\Fp$ with $p = 1051$ (order $r = 1093$, base point $P = (3,666)$). It records,
+in one place: (i) a bit-verified suite of exact identities, labelled Theorems
+A--K in the log, verified exactly modulo $1051^3$ and to machine precision in
+the complex theta domain; (ii) an eight-avenue falsification ledger, each entry
+closed by an exact obstruction; (iii) a calibrated non-asymptotic
+$L[1/2]$ cost model that reproduces Sanso's published December 2026 data point;
+and (iv) a verification that the pure analytic core of the 256-bit secp256k1
+problem is $2^{35.87}$ operations, reducing the sub-Pollard-$\rho$ question to a
+single quantitative inequality, $\tau_{\mathrm{alg}} < 11.33$ bits/dim against
+$96.93$ bits/dim raw CRT, $72$ bits/dim with LLL, and $25.97$ bits/dim in the
+Sanso-calibrated $L[1/2,2]$ model. \textbf{No feasible break of secp256k1 or of
+any deployed curve is claimed, constructed, or implied}; every concrete
+algorithmic cost discussed here is galactic at cryptographic sizes. All
+third-party results (Zhang, Chai--Fan, Sanso/EF, Kiltz) are quoted as reported
+in the log and are \emph{not} independently verified here.
+
+\medskip
+\noindent\textbf{Keywords:} ECDLP, secp256k1, elliptic curves, Teichm\"uller
+lifting, Weierstrass jets, Gauss sums, $L[1/2]$ algorithms, cryptanalysis.
+\end{abstract}

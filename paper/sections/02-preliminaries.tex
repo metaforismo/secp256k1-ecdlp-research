@@ -1,0 +1,60 @@
+%==================================================================
+\section{Preliminaries}
+\label{sec:prelim}
+%==================================================================
+
+\subsection{The two curves}
+
+\paragraph{secp256k1.} The curve is $E: y^2 = x^3 + 7$ over $\Fp$ with
+$p = 2^{256} - 2^{32} - 977$. Its $j$-invariant is $j(E) = 0$, so the
+endomorphism ring is an order in $\Z[\zeta_3]$ (with $\zeta_3$ a primitive cube
+root of unity), the automorphism group contains the cyclic group $\mu_6$ of
+order $6$, and $p \equiv 1 \pmod 3$. The group $E(\Fp)$ has prime order $r$
+(the secp256k1 group order). Because $j = 0$, the curve carries the \emph{GLV}
+endomorphism, and a scalar can be \emph{halved}: $x \equiv x_1 + \lambda x_2
+\pmod r$ with $x_1, x_2$ of about half the bit length, where $\lambda$ is the
+eigenvalue of the GLV endomorphism $\phi(x,y) = (\zeta_3 x, y)$ acting on
+$E(\Fp)$. This halving is used throughout as a two-half (and, in the lattice
+picture, $D = 2 \times 4 = 8$-real-dimensional) gate.
+
+\paragraph{The toy curve.} For concrete, bit-exact verification the log uses
+the same-shaped curve $E: y^2 = x^3 + 7$ over $\mathbb{F}_{1051}$, of prime
+order $r = 1093$, with base point $P = (3, 666)$. The GLV eigenvalue here is
+$\lambda = 941 \pmod{1093}$. This curve is small enough for exhaustive checks
+(the order $r = 1093$ admits full enumeration of $uP$, $u \in \Z/r\Z$) while
+carrying all the arithmetic features of secp256k1 ($j = 0$, $\mu_6$ symmetry,
+GLV, $r$ prime).
+
+\subsection{$L[1/2]$ costs and the Pollard reference}
+
+For a group of order $q$ and $b = \log_2 q$, the subexponential family is
+written
+\[
+  L_q[1/2, c] \;=\; \exp\!\Big( (c + o(1)) \sqrt{\ln q \, \ln \ln q} \Big).
+\]
+With $b = 256$, the pure leading-term factor is
+\[
+  \frac{\sqrt{\ln q \, \ln \ln q}}{\ln 2}
+  \;=\; \frac{\sqrt{(256 \ln 2)\ln(256 \ln 2)}}{\ln 2}
+  \;\approx\; 43.7337 .
+\]
+Hence an $L[1/2, c]$ algorithm has leading term
+$2^{\,c \cdot 43.7337}$ at 256 bits; in particular $L[1/2,2]$ on a generic curve
+gives $2^{43.7337 \times 2} = 2^{87.47}$, matching the $87$ in Sanso's
+$2^{304+87} = 2^{391}$.
+
+The generic reference is Pollard's $\rho$~\cite{Pollard1978}, whose expected
+cost on secp256k1 is $2^{126.5}$ at $b = 256$ (i.e.\ $\approx r^{1/2}$ up to a
+small constant). In the log's shorthand, ``beating $\rho$'' means going below
+$2^{126.5}$ on secp256k1, and ``hitting $2^{64}$'' refers to the optimistic
+ordinate $r^{1/4}$.
+
+\subsection{The question addressed}
+
+The ECDLP is the problem on which elliptic-curve cryptography was built
+\cite{Koblitz1987,Miller1986}. The recurring question is whether any of the enclosed machinery can push a
+\emph{feasible} break (say, $2^{64}$--$2^{100}$) on secp256k1. The body of the
+log answers, avenue by avenue, that every non-$L[1/2]$ route tested hits a
+provable $\Omega(r^{1/2})$ (or $\Omega(r)$) wall, and that the analytic content
+of the $L[1/2]$ route reduces the gap to a single scalar inequality
+$\tau_{\mathrm{alg}} < 11.33$ bits/dim --- which is not solved.

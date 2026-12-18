@@ -1,0 +1,117 @@
+%==================================================================
+\section{The falsification ledger}
+\label{sec:ledger}
+%==================================================================
+
+Eight avenues were built, tested, and closed over the session. Each entry below
+states the avenue, its exact obstruction, and the recorded verification. Entries
+1 and 5--8 carry the exported, bit-exact checks; the qualitative entries (2--4)
+lean on the earlier session and are quoted (class (b)/(c)).
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.32\textwidth} p{0.09\textwidth} p{0.51\textwidth}@{}}
+\toprule
+Avenue & Result & Exact obstruction \\
+\midrule
+Generic / local / wrap filters (OQ-06) & Closed & rigidly $\Omega(\sqrt{N/6})$ \\
+Macaulay / XL on Frobenius--Stickelberger quadrics & Closed & complete intersection; only trivial Koszul syzygies \\
+Semiabelian extensions ($\mathbb{G}_m$, $\mathbb{G}_a$) & Closed & split canonically since $\gcd(r, p(p-1)) = 1$ \\
+$p$-adic remainder $\delta(x)$ degree collapse & Closed & saturates full degree $545/545 \bmod p$ \\
+Projective jet-scaling via LLL & Closed & Minkowski floor $p^{(d-1)/d}$, not $p^{1/d}$ \\
+1D/2D Fourier compressed sensing & Closed & spectrally flat ($\leq 3.11\sqrt r$), no spike \\
+Genus-2 bielliptic covering sieve & Closed & pullback triviality; $O(p) > \rho$ \\
+Split Hecke $\bmod\,r^2$ orbits & Closed & no small subfield; $r-1$ has a 219-bit prime factor \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}[leftmargin=1.6em]
+
+\item \textbf{Generic / local / wrap filters (OQ-06).}
+The benchmark is a ``Pure-$y$ $\mu_6$ $60^\circ$ GLV Fundamental-Wedge BSGS''
+on live 256-bit secp256k1 with exact Eisenstein hexagon tiling and Montgomery
+batch inversion. It cuts the work to $0.723$ group ops $/\sqrt S$, $0.046$
+inversions $/\sqrt S$, and $0.410\,\sqrt S$ table entries (solving $6.38$M-key
+spaces in $25.6$ ms, i.e.\ $0.0101$ ms$/\sqrt S$). The deterministic wrap
+filters $W_{\mathrm{dbl}} \bmod 111$ ($11.62$ $\mu$s, $1\%$ false slip) and
+``3-Cyc'' $\bmod 1221$ ($22.98$ $\mu$s, $3$ inversions) are strictly dominated
+by $O(1)$ $y_{\mathrm{can}}$ hashing ($0.15$ $\mu$s), inversion-free
+Semaev's summation polynomial~\cite{Semaev2004} $S_3(x)$ ($1.71$ $\mu$s), and
+direct $A + B = -C$ checks
+($11.67$ $\mu$s), confirming that OQ-06 stays rigidly
+$\Omega(\sqrt{N}/\sqrt 6)$. \emph{Recorded in the log as settled.}
+
+\item \textbf{Macaulay / XL on Frobenius--Stickelberger quadrics.}
+The relation system on the quadrics is a complete intersection; the only
+syzygies are trivial Koszul syzygies, so Macaulay/XL degree growth is
+unavoidable. \emph{Qualitative; quoted (b).}
+
+\item \textbf{Semiabelian extensions $(\mathbb{G}_m, \mathbb{G}_a)$.}
+Any extension of $E$ by $\mathbb{G}_m$ or $\mathbb{G}_a$ splits canonically
+because $\gcd(r, p(p-1)) = 1$; there is no small semiabelian carrier to lift to.
+\emph{Qualitative; quoted (b).}
+
+\item \textbf{$p$-adic remainder $\delta(x)$.}
+The $p$-adic remainder $\delta(x)$ induced by the lifted coordinates saturates
+the full degree $545/545$ modulo $p$ --- no degree collapse is available.
+\emph{Quoted (b); the ``$545/545$'' figure is from the earlier session.}
+
+\item \textbf{Projective jet-scaling (see Section~\ref{sec:jetscaling}).}
+Falsified by the Minkowski floor $\det(\Lambda_j) = p^{d-1}$, hence
+$\|\widetilde{J_j}\|_\infty \sim p^{(d-1)/d}$ (for $d = 4$: $p^{3/4} \approx
+2^{192}$, not $2^{64}$). The 4D LLL audit ratios $0.611$ (10-bit) and $0.688$
+(31-bit) converge to the theoretical $0.750$. \emph{Class (a).}
+
+\item \textbf{1D/2D Fourier compressed sensing.}
+Four algebraic observables on $E(\mathbb{F}_{1051})$ were spectrally analysed:
+$e_p(x(uP))$, $e_p(y(uP))$, $e_p(\zt(uP))$, and the Legendre symbol
+$\big(\tfrac{x(uP)}{p}\big)$. All sit at or below the random-phase baseline; no
+spectral spike exists. The top-5 ratios show exact symmetry multiplicities:
+$2$-fold for $x$ (since $x(-P) = x(P)$), $3$-fold for $y$ (since $\phi P$ fixes
+$y$), and $6$-fold for the Legendre symbol (since $\zeta_3 = (\zeta_3^2)^2$ is a
+square in $\Fp^\times$, making it invariant under the full $\mu_6$). The 2D
+signal $F(a,b) = O(aP + bQ)$ is $100\%$ supported on the secret line
+$\omega_2 \equiv x\,\omega_1 \pmod r$, but the 1D spectra are Weil/Deligne-flat
+($\leq 3.11\sqrt r$, versus the random-phase RMS $\sqrt r$ and the random-phase
+max $\approx \sqrt{r\ln r}$), so sparse recovery fails. Full table in
+Appendix~\ref{app:numbers}. \emph{Class (a).}
+
+\item \textbf{Genus-2 bielliptic covering sieve (Door 1).}
+On $E: y^2 = x^3 + b$, the cover $C: Y^2 = X^6 + b$ carries two commuting
+involutions giving $\phi_1: C \to E$, $(X,Y) \mapsto (X^2, Y)$ and
+$\phi_2: C \to E'$, $(X,Y) \mapsto (b/X^2, bY/X^3)$ on $y'^2 = x'^3 + b^2$, with
+$\Jac(C) \sim E \times E'$. The sieve fails over $\Fp$: (i) \emph{pullback
+triviality} --- for $R = (x_R,y_R) \in E(\Fp)$ the pullback $\phi_1^*(R)$ has
+Mumford polynomial $u(X) = X^2 - x_R$, which already splits whenever $x_R$ is a
+square in $\Fp$, pushing back down to $R$ and yielding zero relation; (ii) the
+relation probability forces $O(p)$ lookups, strictly worse than $\rho$. In
+general a genus-$g$ cover over $\Fp$ has smoothness probability $(B/p)^g$ and
+Gaudry's index calculus~\cite{Gaudry2009} costs $O(p^{2-2/g})$ on $\Jac(C)$
+($p^{4/3}$ for $g = 2$), which only beats $\rho$ on a group of size $p^g$ with
+$g \geq 3$ --- never on a subgroup of size $p$. \emph{Verified: $1068$ affine
+points, $\phi_1$ $1068/1068$, $\phi_2$ $1068/1068$ (with $E': y^2 = x^3 + 49$).}
+
+\item \textbf{Split Hecke $\bmod\,r^2$ orbits (Door 2).}
+The prime-field analogue of Zhang's characteristic-$2$ $\bmod\,L^2$
+self-pairing needs a small $\alpha_\ell$-invariant subset $S \subset E(\Fp)$ of
+size $N \ll r$. On secp256k1, $\End(E) = \Z[\zeta_3]$, and every prime $\ell
+\equiv 1 \pmod 3$ splits as $\ell = \alpha_\ell \bar\alpha_\ell$ with
+$\alpha_7 = 3 + \zeta_3$, $\alpha_{13} = 4 + \zeta_3$, $\alpha_{19} = 5 +
+2\zeta_3$, acting on $E(\Fp)$ as $[\lambda_\ell]$ with $\lambda_7 = 3 + \lambda
+\pmod r$. Because there is no small subfield $k \subset \Fp$, $S$ must contain
+the multiplicative orbit $\langle \lambda_7 \rangle \cdot P$, and since $r - 1$
+has a 219-bit prime factor, $\ord(\lambda_7) = \Theta(r)$: the smallest
+$\alpha_7$-invariant subset is virtually the whole curve ($\sim 2^{256}$ points).
+\emph{Verified on $E(\mathbb{F}_{1051})$ ($\lambda = 941$): $\lambda_7 = 944$,
+orbit $364/1092$; $\lambda_{13} = 945$, orbit $364/1092$; $\lambda_{19} = 794$,
+orbit $546/1092$.}
+\footnote{Research log, p.\ 13--17.}
+
+\end{enumerate}
+
+\noindent
+The ledger's conclusion is uniform: every non-$L[1/2]$ avenue tested has a
+provable $\Omega(r^{1/2})$ or $\Omega(r)$ obstruction. The only live path to a
+concrete sub-$2^{391}$ cost on secp256k1 is the $L[1/2]$ lattice--Gaussian-sum
+family, examined next.

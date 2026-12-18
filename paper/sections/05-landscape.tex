@@ -1,0 +1,180 @@
+%==================================================================
+\section{The $L[1/2]$ landscape and the calibrated model}
+\label{sec:landscape}
+%==================================================================
+
+\subsection{Reverse-engineering Sanso's $L[1/2,2]$}
+
+Three clues in the 17 Dec disclosure determine the model:
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Asymptotic bound.} $L_q[1/2,2]$ gives a leading term at
+        $b = 256$ of $43.7337 \times 2 = 87.47$ bits, matching the ``$87$'' in
+        $2^{304+87}$.
+  \item \textbf{Memory.} $2^{53}$. At $b = 256$ with $d = 5$ digits,
+        $Y = 2^{256/5} = 2^{51.2}$, so $O(Y\,\mathrm{poly}(b)) \approx 2^{53}$.
+        The $2^{53}$ memory is thus the base-$Y$ digit table (against
+        Zhang/Chai--Fan, who needed $2^{203}$ for a giant $6$-loop intermediate
+        state).
+  \item \textbf{Hidden overhead.} $2^{304}$. With $d = 5$ (or $6$) digits and
+        $m = 2$ ($D = 10$ or $12$ lattice dimensions), $304$ is roughly
+        $25$--$30$ bits per lattice dimension.
+\end{enumerate}
+
+\subsection{The non-asymptotic crossover simulator}
+
+The model is
+\begin{equation}
+  \log_2 \mathrm{Cost}(b) \;=\; c\,\frac{\sqrt{\ln q\,\ln\ln q}}{\ln 2}
+  \;+\; \tau_{\mathrm{per\,dim}}\cdot D(b),
+  \qquad
+  D(b) \;=\; m\sqrt{\frac{\ln q}{\ln\ln q}},
+  \label{eq:model}
+\end{equation}
+with $\ln q = b\ln 2$, the leading term from $L[1/2,c]$ and $D(b)$ the active
+lattice dimension. Calibrating the per-dimension tax to Sanso's exact 256-bit
+point, $D(256) = 11.71$, gives
+\[
+  \tau_{\mathrm{per\,dim}} = \frac{304.0}{11.71} = 25.97\ \text{bits/dim},
+\]
+and the model then reproduces $2^{391.5}$ at 256 bits and predicts a crossover
+at $2{,}030$ bits, against Sanso's reported $2{,}104$ bits. The full scenario
+table is:
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Architecture & $c$ & $\tau$/dim & 256-bit cost & crossover & note \\
+\midrule
+Sanso baseline (general curve)      & $2.000$ & $25.97$ & $2^{391.5}$ & 2030 & \\
+$+$ GLV on secp256k1 (same tax)     & $1.414$ & $25.97$ & $2^{365.8}$ & 1725 & \\
+$+$ GLV $+$ $2\times$ tax cut        & $1.414$ & $12.98$ & $2^{213.8}$ &  670 & \\
+$+$ GLV $+$ $3\times$ tax cut        & $1.414$ & $8.66$  & $2^{163.2}$ &  409 & \\
+$+$ GLV $+$ $4\times$ tax cut        & $1.414$ & $6.49$  & $2^{137.8}$ &  297 & \\
+$+$ GLV $+$ isotropic $E_8$ ($c{=}1$) $+$ $4\times$ & $1.000$ & $6.49$ & $2^{119.7}$ & 226 & beats $\rho$ \\
+$+$ GLV $+$ isotropic $E_8$ ($c{=}1$) $+$ $6\times$ & $1.000$ & $4.33$ & $2^{94.4}$  & 142 & beats $\rho$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The razor-sharp engineering target falls out of the table: to beat Pollard's
+$\rho$ with GLV $+$ isotropic $E_8$ ($c = 1.000$) one must cut the tax by
+$4\times$ (from $25.97$ to $6.49$ bits/dim), giving $2^{119.7}$ at a crossover
+of $226$ bits; a $6\times$ cut ($4.33$ bits/dim) gives $2^{94.4}$ at a
+crossover of $142$ bits. The threshold $13.13$ bits/dim (the earlier,
+non-isotropic analysis) is the corresponding rho-beating bound in the
+$c = \sqrt 2$, $m = 2$ model.
+
+\subsection{Decomposition of the $25.97$ bits/dim tax}
+
+The hidden overhead is not monolithic:
+\begin{equation}
+  \tau_{\mathrm{total}} \;=\; \tau_{\mathrm{tail}} + \tau_{\mathrm{carry}} +
+  \tau_{\mathrm{alg}} \;\approx\; 26\ \text{bits/dim},
+\end{equation}
+with:
+\begin{itemize}[leftmargin=1.4em]
+  \item $\tau_{\mathrm{tail}} \approx 3$--$4$ bits/dim: the Gaussian
+        tail/truncation tax from the Stirling volume of the dual ball $B_D(R)$.
+        Replacing $\Z^D$ by covering-optimized $E_8$ blocks shaves $\sim 0.5$
+        bits/dim ($4$ bits per $8$D block), bringing it near its physical floor
+        ($\sim 2.5$--$3$ bits/dim).
+  \item $\tau_{\mathrm{carry}} \approx 5$--$6$ bits/dim: the carry-grid /
+        window-splitting tax. Chai--Fan's hexagonal $A_2$ carry grid cuts the
+        exponential base from $2^6$ to $6^2 \approx 25.17$ per dimension;
+        $E_8$ Voronoi cells instead of $A_2$ hexagons trim another $\sim 1$--$2$
+        bits/dim, leaving $\tau_{\mathrm{carry}} \approx 3$--$4$ bits/dim.
+  \item $\tau_{\mathrm{alg}} \approx 16$--$18$ bits/dim: the algebraic-bridge /
+        covolume tax, where over $60\%$ of the $304$-bit overhead lives. It comes
+        from the covolume $\det(\Lambda)$ of the sublattice on which Poisson
+        summation is applied, forced by lifting the indicator $([x]P = Q)$ over
+        auxiliary primes.
+\end{itemize}
+
+\noindent
+The arithmetic is sobering: even with optimal $E_8$ packing and zero-waste carry
+grids, $\tau_{\mathrm{tail}} + \tau_{\mathrm{carry}} \approx 2.5 + 3.5 = 6.0$
+bits/dim already consumes almost the entire $6.49$ bits/dim budget needed to
+beat $\rho$. Beating $\rho$ inside the $L[1/2]$ paradigm therefore requires
+crushing $\tau_{\mathrm{alg}}$ from $\sim 16$ to below $1$--$2$ bits/dim.
+
+\subsection{The exact covolume $\det(\Lambda_{\mathrm{Jet}})$}
+
+For $d = 4$, with each jet $J_j(v_j;\eps) = 1 + c_{j,1}(v_j)\eps + c_{j,2}(v_j)
+\eps^2 + c_{j,3}(v_j)\eps^3$ and centered integer lifts $c_{j,k} \in
+(-p/2,p/2)$, the exact indicator $\Phi_Z(v) := [\eps^3]\prod_{j=0}^{3}
+J_j(v_j;\eps)$ expands into $\binom{3+4-1}{3} = 20$ multilinear terms grouped by
+partition of $3$:
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+type & count & per-term bound \\
+\midrule
+$(1,1,1,0)$ & $4$  & $(p/2)^3$ \\
+$(2,1,0,0)$ & $12$ & $(p/2)^2$ \\
+$(3,0,0,0)$ & $4$  & $p/2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Because $c_{j,0} = 1$, no monomial multiplies four full-size coordinates, so at
+most $\Delta_{\deg} = 3$ factors of size $p/2$ appear in any term, giving the
+exact integer-height bound
+\begin{equation}
+  |\Phi_Z(v)| \;\leq\; 4\Big(\frac p2\Big)^3 + 12\Big(\frac p2\Big)^2 + 4\Big(\frac p2\Big)
+  \;=\; \tfrac12 p^3 + 3p^2 + 2p ,
+\end{equation}
+i.e.\ $3b - 1 = 767$ bits at $b = 256$. To detect $p \mid \Phi_Z(v)$ via CRT
+over small auxiliary primes without knowing the quotient
+$k = \Phi_Z(v)/p \in (-p^2/2, p^2/2)$, the CRT modulus $M = \prod_{i=1}^{s}\ell_i$
+must satisfy $M > 2|\Phi_Z(v)| \approx p^3$, so
+\begin{equation}
+  \log_2 \det(\Lambda_{\mathrm{Jet}}) = \log_2 M \approx 3b = 768\ \text{bits}.
+\end{equation}
+By the prime number theorem ($\sum_{\ell \leq L}\ln\ell \sim L$), achieving
+$\ln M \approx 3b\ln 2 \approx 532.3$ requires all primes up to $L \approx 540$,
+i.e.\ $s \approx 100$ auxiliary primes (the audit reports $s = 105$ primes,
+maximum $\ell = 571$). Dividing across the $D = 8$ real GLV dimensions:
+\[
+  \tau_{\mathrm{alg}}^{\text{raw CRT}} = \frac{768}{8} = 96.0\ \text{bits/dim}
+  \;\;(\text{audit: } 96.93),
+\]
+and even with the 4D LLL projective jet-scaling (which shrinks each jet from
+$p$ to $p^{3/4}$), the covolume only drops to $\tfrac{9}{4}b = 576$ bits, giving
+$\tau_{\mathrm{alg}}^{\text{LLL}} = 72.0$ bits/dim.
+
+\paragraph{Conclusion.} Raw-coordinate CRT of Theorem~F pays $96.93$ bits/dim
+(with LLL, $72$) --- $3\times$--$4\times$ worse than Sanso's calibrated $25.97$.
+Since in coordinate CRT $\tau_{\mathrm{alg}} \propto \Delta_{\deg}\cdot b$
+(with the full $256$-bit $b$), the fact that Sanso's engine sits at $25.97$
+bits/dim proves that it does \emph{not} lift $b$-bit coordinates to $\Z$;
+instead it works in the theta-uniformized / small-height domain, where each
+factor has height $O(1)$--$O(\log Y)$ rather than $b = 256$. Replacing the
+degree-$O(d^2)$ elliptic net by the degree-$(d-1)$ jet delivers the
+$6\times$ tax cut (pushing $\tau_{\mathrm{alg}}$ from $16$ toward $\sim 2.7$
+bits/dim) \emph{only if} the jet is evaluated in a small-height theta/Tate
+model, not over raw $\Fp$ coordinates.
+\footnote{Research log, p.\ 20--23 and p.\ 31.}
+
+\subsection{Thresholds}
+
+The thresholds that recur across the analysis are summarised here:
+\begin{itemize}[leftmargin=1.4em]
+  \item $\tau_{\mathrm{alg}} < 13.13$ bits/dim: beats $\rho$ without isotropic
+        $E_8$ (the $c = \sqrt2$, $m = 2$ model, $2^{126.5}$ crossing).
+  \item $\tau_{\mathrm{alg}} < 6.49$ bits/dim: beats $\rho$ with GLV $+$
+        isotropic $E_8$ ($c = 1.000$), $2^{119.7}$.
+  \item $\tau_{\mathrm{alg}} \lesssim 5.3$ bits/dim: the $L[1/2]$ route toward
+        $2^{64}$ at $D = 8$ (the log's first estimate).
+  \item $\tau_{\mathrm{alg}} < 11.33$ bits/dim: the $A_2^4 \subset E_8$
+        bookkeeping (\eqref{eq:threshold}) against the analytic floor
+        $2^{35.87}$; equivalently $\tau_{\mathrm{alg}} < 3.52$ bits/dim to reach
+        $2^{64}$.
+\end{itemize}
+These bounds differ because they bookkeep different analytic cores and isotropic
+constants; each is stated in its own context above. The one that matters for
+the analytic-floor reduction is \eqref{eq:threshold}.

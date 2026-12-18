@@ -1,0 +1,89 @@
+%==================================================================
+\section{Integrity and limitations}
+\label{sec:integrity}
+%==================================================================
+
+This section states plainly what the note does and does not claim. It should be
+read alongside the abstract's honesty statement and the scope statement at the
+end of Section~\ref{sec:suite}.
+
+\subsection{No feasible break}
+
+\textbf{No feasible break of secp256k1, or of any deployed curve, is claimed,
+constructed, or implied.} Every concrete algorithmic cost discussed in this note
+is galactic at cryptographic sizes. The $L[1/2]$ family dropped from
+$2^{7971}$ (Zhang) to $2^{1490}$ (Chai--Fan) to $2^{391}$ (Sanso/EF) over about
+$48$ hours on 16--17 December 2026, but even the fastest of these is far above a
+feasible range at $256$ bits. The crossover figures in
+Section~\ref{sec:landscape} concern curves of $\sim 2{,}000$ bits, \emph{not}
+secp256k1.
+
+\subsection{The analytic floor is not an attack}
+
+The analytic floor $2^{35.87}$ of Section~\ref{sec:synthesis} is the cost of an
+\emph{idealised} machinery that assumes a sub-$11.33$ bits/dim algebraic proxy
+for $\Phi_\theta(u)$ --- a proxy that has \emph{not} been constructed. It is the
+cost of a missing component, not a running attack. Everything between
+$2^{35.87}$ and Sanso's $2^{391}$ is precisely the cost of that missing
+algebraic proxy, hidden behind the $\Fp$-reduction of $P$ and $Q$. The single
+remaining inequality $\tau_{\mathrm{alg}} < 11.33$ bits/dim is \emph{not} solved
+here or in the log.
+
+\subsection{Third-party results}
+
+All third-party results are quoted \emph{as reported in the research log}
+(\sourcelog{}) and carry no
+endorsement. Specifically: the Zhang preprints
+\cite{Zhang2026a,Zhang2026b} (\texttt{arXiv:2612.02490v1} and
+\texttt{arXiv:2612.02475v1}), the Chai--Fan low-discriminant improvement, the
+Sanso / Ethereum Foundation disclosure~\cite{Sanso2026}, and the Kiltz
+preprint~\cite{Kiltz2026} (\texttt{arXiv:2612.03048v1}) are
+\textbf{unverified here}. The log's
+report of an Ethereum Foundation / Justin Drake warning dated 16 December 2026 is
+also quoted; the log is explicit that its ``days, not weeks'' framing targets
+\emph{BN254} (a pairing-friendly curve of embedding degree $12$), not secp256k1.
+
+\subsection{Three evidence levels}
+\label{sec:evidence}
+
+The note separates three levels of evidence, and never upgrades one into another:
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item[(a)] \textbf{Exact identities re-verified by this repository's tests.}
+        Theorems F, G, H, I, J, K and the structural Teichm\"uller-lift portion
+        of Theorems A--C. Asserted exactly modulo $1051^3$ or modulo
+        $(1051, q^2)$, or to machine precision in the complex theta domain
+        (Section~\ref{sec:repro}, \S\ref{sec:exactvsnum}).
+  \item[(b)] \textbf{Quoted earlier-session items (the D--E logs).} The
+        $(p-3)/2$-degree hypergeometric formula
+        \[
+          \zt(x,y) \equiv -\frac{1}{r}\, y\, U(x) \pmod p,
+        \]
+        unifying Smart's attack~\cite{Smart1999} with the recorded
+        $0/1092$ and $0/50$ error counts; and the session-opening Theorem~F line
+        ($d = 4$, $Y = 6$, secret $x = 742$: $1296$ tuples, zeros $[742]$ modulo
+        $p$ and modulo $p^2$). These come from the earlier, non-exported part of
+        the session and were not re-run from this export.
+  \item[(c)] \textbf{Third-party results.} Zhang, Chai--Fan, Sanso/EF, and Kiltz,
+        as in the previous subsection: quoted only as reported.
+\end{enumerate}
+
+\noindent
+The formal statement of this three-way split, row by row, is
+\texttt{docs/verification-matrix.md}.
+
+\subsection{Ambiguities in the log}
+
+Two ambiguities were resolved conservatively rather than smoothed over:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item The exactness claims of the full Theorems A--C and the opening
+        Theorem~F line belong to the earlier session; only the structural
+        Teichm\"uller-lift portion is reproduced here. This is stated at the
+        point of use (Section~\ref{sec:abc}) rather than presented as a verified
+        identity of the whole group.
+  \item The log's headline analytic figure is written both as $2^{35.87}$ and,
+        in one place, as an exponent layout that is easy to misread; the
+        repository uses $2^{35.87} = 2^{21.46} \times 2^{14.41}$ consistently
+        with the two exact counts of Section~\ref{sec:synthesis}.
+\end{itemize}

@@ -1,0 +1,88 @@
+%%
+%% Bit-Verified Identities on secp256k1
+%% Research note consolidating the December 2026 research log
+%% "Attacco ECDLP Subesponenziale" (docs/source/Attacco-ECDLP-Subesponenziale.pdf)
+%%
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\emergencystretch}{3em}
+
+% ------------------------------------------------------------------
+% Theorem environments named after the research-log labels.
+% Unnumbered headings carry the log label verbatim, e.g. "Theorem F (log)".
+% ------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem*{thmF}{Theorem F (log)}
+\newtheorem*{thmG}{Theorem G (log)}
+\newtheorem*{thmH}{Theorem H (log)}
+\newtheorem*{thmI}{Theorem I (log)}
+\newtheorem*{thmJ}{Theorem J (log)}
+\newtheorem*{thmK}{Theorem K (log)}
+\newtheorem*{corGG}{Corollary (log)}
+\theoremstyle{definition}
+\newtheorem*{obs}{Observation}
+\theoremstyle{remark}
+\newtheorem*{remarkx}{Remark}
+
+% ------------------------------------------------------------------
+% Macros
+% ------------------------------------------------------------------
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Ebar}{\widetilde{E}}
+\newcommand{\zt}{\widetilde{\zeta}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ecur}{E}
+\DeclareMathOperator{\Jac}{Jac}
+\DeclareMathOperator{\Aut}{Aut}
+
+% Breakable path to the archived source log (avoids overfull boxes).
+\newcommand{\sourcelog}{\texttt{docs/source/}\allowbreak\texttt{Attacco-}\allowbreak\texttt{ECDLP-}\allowbreak\texttt{Subesponenziale.pdf}}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\ord}{ord}
+
+\title{\bfseries Bit-Verified Identities on secp256k1:\\[2pt]
+Theorems A--K, an Eight-Avenue Falsification Ledger,\\[2pt]
+and the 11.33 bits/dim Proxy-Tax Threshold}
+
+\author{Francesco Giannicola}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\input{sections/00-abstract}
+
+\tableofcontents
+
+\input{sections/01-introduction}
+\input{sections/02-preliminaries}
+\input{sections/03-suite}
+\input{sections/04-ledger}
+\input{sections/05-landscape}
+\input{sections/06-open}
+\input{sections/07-reproducibility}
+\input{sections/08-integrity}
+\input{sections/09-appendix}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

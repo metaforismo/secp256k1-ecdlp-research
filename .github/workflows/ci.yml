@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-tests:
+    name: Python verification suite
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Create environment and install
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install -p .venv -e ".[test]"
+
+      - name: Run pytest
+        run: .venv/bin/python -m pytest -q
+
+      - name: Run the reproducible report
+        run: .venv/bin/python -m ecdlp_lab.report
+
+  paper:
+    name: Build paper (tectonic)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tectonic
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://drop-sh.fullyjustified.net | sh
+          sudo mv tectonic /usr/local/bin/
+          tectonic --version
+
+      - name: Build the paper
+        working-directory: paper
+        run: tectonic main.tex
+
+      - name: Upload PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-pdf
+          path: paper/main.pdf
+          if-no-files-found: error
+
+  lean:
+    name: Lean formalization
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build formal/
+        working-directory: formal
+        run: |
+          # formal/ is Mathlib-free (no external dependencies); elan resolves
+          # the pinned toolchain from lean-toolchain automatically.
+          lake build
+
+  # Keep the two optional heavy jobs above green before enabling docs deployment.

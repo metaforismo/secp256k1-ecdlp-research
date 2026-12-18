@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this research note or the verification suite, please cite it as below."
+title: "Bit-Verified Identities on secp256k1: Theorems A-K, an Eight-Avenue Falsification Ledger, and the 11.33 bits/dim Proxy-Tax Threshold"
+abstract: >-
+  Consolidation of a December 2026 research log on the elliptic-curve discrete
+  logarithm problem over secp256k1 and on the toy curve y^2 = x^3 + 7 over
+  F_1051: a bit-verified suite of exact identities (Theorems A-K), an
+  eight-avenue falsification ledger, a calibrated non-asymptotic L[1/2] cost
+  model, the analytic floor 2^35.87, and the single remaining inequality
+  tau_alg < 11.33 bits/dim. No feasible break of any deployed curve is claimed
+  or implied; the algorithmic costs discussed are galactic.
+authors:
+  - family-names: Giannicola
+    given-names: Francesco
+type: software
+repository-code: "https://github.com/metaforismo/secp256k1-ecdlp-research"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-18"
+keywords:
+  - ECDLP
+  - secp256k1
+  - elliptic curves
+  - cryptanalysis
+  - number theory
